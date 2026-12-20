@@ -111,6 +111,9 @@ struct SearchView: View {
         } else {
             ScrollView {
                 LazyVStack(spacing: 10) {
+                    if results.count > 1 {
+                        CheckAllBar(entries: results)
+                    }
                     if results.count >= 400 {
                         Text("Über 400 Treffer – zeige die ersten 400. Verfeinere die Suche für genauere Ergebnisse.")
                             .font(.caption)
