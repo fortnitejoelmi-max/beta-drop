@@ -11,7 +11,7 @@ Slot-Status direkt von der TestFlight-Seite liest.
 - **Features:** Entdecken mit Top-Betas, Live-Tracker (Status wird von der echten
   TestFlight-Seite gelesen, nicht geraten), Kategorien, Volltextsuche, Detailansicht
   mit Join-Button, lokale Merkliste.
-- **Bundle-ID:** `dev.betadrop.app` · **Version:** 1.0.0 · **Deployment Target:** iOS 26.0
+- **Bundle-ID:** `dev.betadrop.app` · **Version:** 1.1.0 · **Deployment Target:** iOS 26.0
 
 ## Builds
 
