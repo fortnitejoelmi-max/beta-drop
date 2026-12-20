@@ -18,6 +18,9 @@ struct BetaListView: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 10) {
+                        if entries.count > 1 {
+                            CheckAllBar(entries: entries)
+                        }
                         ForEach(entries) { entry in
                             NavigationLink {
                                 DetailView(entry: entry)
