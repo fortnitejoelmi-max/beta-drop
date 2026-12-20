@@ -45,7 +45,7 @@ struct DetailView: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            BetaTile(entry: entry, size: 68)
+            BetaIconView(entry: entry, size: 68)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(entry.name)
