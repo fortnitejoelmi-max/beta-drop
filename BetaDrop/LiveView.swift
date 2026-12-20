@@ -96,6 +96,14 @@ struct LiveView: View {
                 .buttonStyle(.glassProminent)
                 .disabled(watchlist.isEmpty)
             }
+            if liveChecker.throttleSuspected {
+                Label("Apple drosselt gerade möglicherweise die Anfragen – einige Prüfungen schlagen fehl. Einfach später noch einmal prüfen.", systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+            Text("Ergebnisse werden gespeichert und beim nächsten App-Start wieder angezeigt.")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
