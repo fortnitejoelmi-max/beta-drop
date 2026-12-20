@@ -1,4 +1,2 @@
 QA trigger – change this file to run the QA screenshot workflow.
-run: initial-1
-run: 2026-12-20-qa1
-run: 2026-12-20-qa2
+run: v110-icons-checkall-1
