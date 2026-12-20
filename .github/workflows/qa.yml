@@ -1,0 +1,110 @@
+name: BetaDrop QA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'qa-trigger.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  qa:
+    name: Simulator QA screenshots
+    runs-on: macos-26
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Assemble app icon base64 from parts
+        run: |
+          cat ci/icon-parts/icon-*.b64 > ci/AppIcon-1024.png.b64
+          ls -la ci/AppIcon-1024.png.b64
+
+      - name: Assemble catalog.json from parts
+        run: |
+          cat ci/catalog-parts/catalog-*.json > BetaDrop/catalog.json
+          ls -la BetaDrop/catalog.json
+
+      - name: Restore app icon from base64
+        run: |
+          base64 -D -i ci/AppIcon-1024.png.b64 -o BetaDrop/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+          ls -la BetaDrop/Assets.xcassets/AppIcon.appiconset/
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build QA configuration (simulator)
+        run: |
+          xcodebuild \
+            -project BetaDrop.xcodeproj \
+            -scheme BetaDrop \
+            -configuration QA \
+            -sdk iphonesimulator \
+            -derivedDataPath "$PWD/build-qa" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Boot simulator (dark appearance)
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes | grep -Eo 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+' | tail -1)
+          echo "Runtime: $RUNTIME"
+          DEVICE_ID=$(xcrun simctl create "QA-iPhone" "iPhone 17 Pro Max" "$RUNTIME" || xcrun simctl create "QA-iPhone" "iPhone 16 Pro Max" "$RUNTIME" || xcrun simctl create "QA-iPhone" "iPhone 15 Pro Max" "$RUNTIME")
+          echo "Device: $DEVICE_ID"
+          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE_ID"
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          xcrun simctl ui "$DEVICE_ID" appearance dark
+
+      - name: Install app
+        run: |
+          APP_PATH="build-qa/Build/Products/QA-iphonesimulator/BetaDrop.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "QA app not found at $APP_PATH"
+            find build-qa -name "*.app" -maxdepth 5
+            exit 1
+          fi
+          xcrun simctl install "$DEVICE_ID" "$APP_PATH"
+
+      - name: Capture screenshots
+        run: |
+          mkdir -p shots
+          capture() {
+            name="$1"; wait_s="$2"; shift 2
+            xcrun simctl launch --terminate-running-process "$DEVICE_ID" dev.betadrop.app "$@" || true
+            sleep "$wait_s"
+            xcrun simctl io "$DEVICE_ID" screenshot "shots/$name.png"
+          }
+          capture home-fresh 6
+          capture entdecken 6 -UITestMode
+          capture live 6 -UITestMode -QAStartTab 1
+          capture kategorien 6 -UITestMode -QAStartTab 2
+          capture suche 6 -UITestMode -QAStartTab 3
+          capture gemerkt 6 -UITestMode -QAStartTab 4
+          capture detail 8 -UITestMode -QAOpenCode YcmGWyxV
+          ls -la shots
+
+      - name: Upload screenshots as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: betadrop-qa-screenshots
+          path: shots/
+          if-no-files-found: error
+
+      - name: Commit screenshots to qa-shots branch
+        run: |
+          cd shots
+          git init -b qa-upload
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add -A
+          git commit -m "QA screenshots run $GITHUB_RUN_ID"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" qa-upload:qa-shots
