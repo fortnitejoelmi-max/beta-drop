@@ -103,7 +103,8 @@ final class IconStore: ObservableObject {
     private func fetch(_ entry: BetaEntry) async {
         let code = entry.code
         // 1) Known icon URL? Download the image directly.
-        if let urlString = await MainActor.run({ self.iconURLs[code] }),
+        let storedURLString = await MainActor.run { self.iconURLs[code] }
+        if let urlString = storedURLString,
            let url = URL(string: urlString) {
             if await downloadImage(from: url, code: code) { return }
             // Stored URL went stale – fall through and re-read the page once.
