@@ -2,7 +2,27 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var catalog: CatalogStore
+    @EnvironmentObject private var favorites: FavoritesStore
+    @EnvironmentObject private var liveChecker: LiveChecker
     @State private var qaDetail: BetaEntry?
+
+    /// Everything the one-tap check on this screen covers: the complete
+    /// Top-Betas, the whole favorites list and the lists shown here.
+    private var homeCheckList: [BetaEntry] {
+        var seen = Set<String>()
+        var list: [BetaEntry] = []
+        func add(_ entries: [BetaEntry]) {
+            for entry in entries where seen.insert(entry.code).inserted {
+                list.append(entry)
+            }
+        }
+        add(catalog.topEntries)
+        add(favorites.codes.compactMap { catalog.entry(forCode: $0) })
+        add(Array(catalog.entries(forCategory: "AI").prefix(6)))
+        add(Array(catalog.entries(forCategory: "Games").prefix(6)))
+        add(Array(catalog.openEntries.prefix(8)))
+        return list
+    }
 
     var body: some View {
         ZStack {
@@ -24,6 +44,7 @@ struct HomeView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 26) {
                         statsCard
+                        CheckAllBar(entries: homeCheckList)
                         topSection
                         categoryPreview(category: "AI", title: "KI-Betas", subtitle: "Chatbots, Agenten, Bild- und Voice-KI")
                         categoryPreview(category: "Games", title: "Game-Betas", subtitle: "Spiele-Betas von Indie bis AAA")
@@ -40,8 +61,12 @@ struct HomeView: View {
             DetailView(entry: entry)
         }
         .onChange(of: catalog.isLoading) { _, loading in
-            guard !loading, let code = LaunchArgs.openCode else { return }
-            qaDetail = catalog.entry(forCode: code)
+            guard !loading else { return }
+            // Top-Betas are the showcase – fetch their real icons right away.
+            IconStore.shared.prefetch(catalog.topEntries)
+            if let code = LaunchArgs.openCode {
+                qaDetail = catalog.entry(forCode: code)
+            }
         }
     }
 
