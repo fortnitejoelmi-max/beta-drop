@@ -72,9 +72,12 @@ in `BetaDrop/` werden automatisch aufgenommen.
   403 "Resource not accessible by integration"; die Contents-API
   (`create_or_update_file`) funktioniert dagegen verifiziert.
 - Deshalb: Dateien einzeln per Contents-API gepusht. `catalog.json` (1,9 MB)
-  überschreitet das 1-MB-Limit der Contents-API und liegt im Repo als
-  `ci/catalog-parts/catalog-00.json` … `catalog-02.json` (je 900.000 Byte);
-  beide Workflows setzen die Datei vor dem Build per `cat` byte-identisch
+  überschreitet das 1-MB-Limit der Contents-API und die CLI-Argumentgrenze
+  (~128 KB pro Argument); sie liegt im Repo als 32 Teile à 60.000 Byte unter
+  `ci/catalog-parts/catalog-00.json` … `catalog-31.json`, die Icon-Base64
+  (236 KB) als 4 Teile unter `ci/icon-parts/icon-00.b64` … `icon-03.b64`.
+  Beide Workflows setzen die Dateien vor dem Build per `cat` byte-identisch
   wieder zusammen (SHA-256-Abgleich lokal verifiziert:
-  c069cc45c1c0accf31a5ccad63880b07e5ef159c487c00adcc08883bcd0df852).
+  catalog.json c069cc45c1c0accf31a5ccad63880b07e5ef159c487c00adcc08883bcd0df852,
+  AppIcon-1024.png.b64 b07be2e2721b76d1d4406f5e95da3cd61023a413d96536f27672660358f7b819).
 - Die Icon-PNG wird wie geplant in CI aus `ci/AppIcon-1024.png.b64` restauriert.
