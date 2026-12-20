@@ -74,7 +74,8 @@ in `BetaDrop/` werden automatisch aufgenommen.
 - Deshalb: Dateien einzeln per Contents-API gepusht. `catalog.json` (1,9 MB)
   überschreitet das 1-MB-Limit der Contents-API und die CLI-Argumentgrenze
   (~128 KB pro Argument); sie liegt im Repo als 32 Teile à 60.000 Byte unter
-  `ci/catalog-parts/catalog-00.json` … `catalog-31.json`, die Icon-Base64
+  `ci/catalog-parts/catalog-00.json` … `catalog-33.json` (34 Teile à ≤58.000 Byte,
+  an UTF-8-Zeichengrenzen geschnitten), die Icon-Base64
   (236 KB) als 4 Teile unter `ci/icon-parts/icon-00.b64` … `icon-03.b64`.
   Beide Workflows setzen die Dateien vor dem Build per `cat` byte-identisch
   wieder zusammen (SHA-256-Abgleich lokal verifiziert:
