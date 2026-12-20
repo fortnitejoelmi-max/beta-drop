@@ -121,7 +121,7 @@ struct LiveBadge: View {
     }
 }
 
-// MARK: - Icon tile (letter avatar, no remote images)
+// MARK: - Icon tile (letter avatar – fallback when a beta has no real icon)
 
 struct BetaTile: View {
     let entry: BetaEntry
@@ -151,7 +151,7 @@ struct BetaRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            BetaTile(entry: entry)
+            BetaIconView(entry: entry)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(entry.name)
@@ -189,7 +189,7 @@ struct TopBetaCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
-                BetaTile(entry: entry, size: 54)
+                BetaIconView(entry: entry, size: 54)
                 Spacer()
                 StatusBadge(status: entry.status)
             }
@@ -213,6 +213,52 @@ struct TopBetaCard: View {
         .padding(14)
         .frame(width: 178, height: 178, alignment: .top)
         .glassCard(cornerRadius: 24)
+    }
+}
+
+/// One-tap live check for a whole list: prominent button, live progress
+/// ("23 / 80 geprüft") with cancel, and an honest throttling note when
+/// Apple seems to rate-limit the page reads. Shared by the home screen,
+/// filtered lists and search results; the Live tab has its own header.
+struct CheckAllBar: View {
+    let entries: [BetaEntry]
+    @EnvironmentObject private var liveChecker: LiveChecker
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            if liveChecker.isCheckingAll {
+                HStack(spacing: 10) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("\(liveChecker.progressDone) / \(liveChecker.progressTotal) geprüft")
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                    Spacer()
+                    Button("Abbrechen") { liveChecker.cancelCheckAll() }
+                        .font(.subheadline.weight(.semibold))
+                }
+                ProgressView(value: Double(liveChecker.progressDone), total: Double(max(liveChecker.progressTotal, 1)))
+            } else {
+                Button {
+                    liveChecker.checkAll(entries)
+                } label: {
+                    Label("Alle live prüfen", systemImage: "antenna.radiowaves.left.and.right")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                }
+                .buttonStyle(.glassProminent)
+                .disabled(entries.isEmpty)
+            }
+            if liveChecker.throttleSuspected {
+                Label("Apple drosselt gerade möglicherweise die Anfragen – einige Prüfungen schlagen fehl. Einfach später noch einmal prüfen.", systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(cornerRadius: 20)
     }
 }
 
