@@ -1,2 +1,2 @@
 QA trigger – change this file to run the QA screenshot workflow.
-run: v110-icons-checkall-1
+run: v120-perf-icons-1
