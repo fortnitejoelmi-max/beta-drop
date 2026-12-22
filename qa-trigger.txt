@@ -1,2 +1,2 @@
 QA trigger – change this file to run the QA screenshot workflow.
-run: v120-perf-icons-9-midday-1318
+run: v120-perf-icons-10-now-1437
