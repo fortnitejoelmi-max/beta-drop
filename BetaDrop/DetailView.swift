@@ -91,7 +91,7 @@ struct DetailView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard(cornerRadius: 22)
+        .softCard(cornerRadius: 22)
     }
 
     private var liveCard: some View {
@@ -125,7 +125,7 @@ struct DetailView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard(cornerRadius: 22)
+        .softCard(cornerRadius: 22)
     }
 
     private var descriptionCard: some View {
@@ -138,7 +138,7 @@ struct DetailView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard(cornerRadius: 22)
+        .softCard(cornerRadius: 22)
     }
 
     private var joinButton: some View {
