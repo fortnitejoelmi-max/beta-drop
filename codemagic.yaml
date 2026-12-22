@@ -1,0 +1,44 @@
+workflows:
+  build-ipa:
+    name: Build IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: 26.3
+    scripts:
+      - name: Assemble app icon and catalog
+        script: |
+          set -e
+          cat ci/icon-parts/icon-*.b64 > ci/AppIcon-1024.png.b64
+          cat ci/catalog-parts/catalog-*.json > BetaDrop/catalog.json
+          base64 -D -i ci/AppIcon-1024.png.b64 -o BetaDrop/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+          ls -la BetaDrop/catalog.json BetaDrop/Assets.xcassets/AppIcon.appiconset/
+      - name: Build app (unsigned)
+        script: |
+          set -e
+          xcodebuild \
+            -project BetaDrop.xcodeproj \
+            -scheme BetaDrop \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Package IPA
+        script: |
+          set -e
+          APP_PATH="build/Build/Products/Release-iphoneos/BetaDrop.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Built app not found at $APP_PATH"
+            find build -name "*.app" -maxdepth 5
+            exit 1
+          fi
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist")
+          rm -rf Payload
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry "BetaDrop-$VERSION.ipa" Payload
+          ls -lh "BetaDrop-$VERSION.ipa"
+    artifacts:
+      - BetaDrop-*.ipa
