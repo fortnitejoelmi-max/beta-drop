@@ -51,7 +51,7 @@ struct CategoriesView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .glassCard(cornerRadius: 18)
+        .softCard(cornerRadius: 18)
         .contentShape(Rectangle())
     }
 }
