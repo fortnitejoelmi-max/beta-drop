@@ -100,7 +100,7 @@ final class LiveChecker: ObservableObject {
                 return (.closed, nil)
             }
             guard let html = String(data: data, encoding: .utf8) else { return (.failed, nil) }
-            return (parse(html), IconStore.parseIconURL(fromHTML: html))
+            return (parse(html), IconStore.parseIconURL(fromHTML: html, catalogName: entry.name))
         } catch {
             return (.failed, nil)
         }
