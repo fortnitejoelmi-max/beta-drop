@@ -216,9 +216,9 @@ final class IconStore {
 
         // 4) App Store fallback (strict match – see searchAppStoreIcon).
         if !entry.name.isEmpty,
-           let storeURL = await Self.searchAppStoreIcon(for: entry) {
-            storeURL(storeURL, for: code)
-            if let image = await downloadAndCache(storeURL, code: code) { return image }
+           let appStoreURL = await Self.searchAppStoreIcon(for: entry) {
+            storeURL(appStoreURL, for: code)
+            if let image = await downloadAndCache(appStoreURL, code: code) { return image }
         }
 
         markFailed(code)
