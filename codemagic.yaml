@@ -62,5 +62,6 @@ workflows:
       email:
         recipients:
           - JoelMinther1@gmail.com
-        success: true
-        failure: false
+        notify:
+          success: true
+          failure: false
