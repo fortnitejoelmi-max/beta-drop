@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SearchView: View {
     @EnvironmentObject private var catalog: CatalogStore
-    @EnvironmentObject private var liveChecker: LiveChecker
     @State private var query = ""
     @State private var results: [BetaEntry] = []
     @State private var selectedCategory: String? = nil
@@ -53,7 +52,7 @@ struct SearchView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .glassCard(cornerRadius: 18)
+        .softCard(cornerRadius: 18)
     }
 
     private var categoryChips: some View {
@@ -78,9 +77,9 @@ struct SearchView: View {
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .glassEffect(
-                    isActive ? .regular.tint(DropPalette.accent.opacity(0.45)) : .regular,
-                    in: .capsule
+                .softPill(
+                    fill: isActive ? DropPalette.accent.opacity(0.26) : Color.white.opacity(0.06),
+                    stroke: isActive ? DropPalette.accent.opacity(0.35) : Color.white.opacity(0.09)
                 )
         }
         .buttonStyle(.plain)
@@ -124,7 +123,7 @@ struct SearchView: View {
                         NavigationLink {
                             DetailView(entry: entry)
                         } label: {
-                            BetaRow(entry: entry, liveResult: liveChecker.result(for: entry.code))
+                            BetaRow(entry: entry)
                         }
                         .buttonStyle(.plain)
                     }
@@ -168,7 +167,7 @@ struct FlowChips: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 9)
                         .frame(maxWidth: .infinity)
-                        .glassPill()
+                        .softPill()
                 }
                 .buttonStyle(.plain)
             }
