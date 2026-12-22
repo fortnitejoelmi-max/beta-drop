@@ -40,5 +40,21 @@ workflows:
           cp -R "$APP_PATH" Payload/
           zip -qry "BetaDrop-$VERSION.ipa" Payload
           ls -lh "BetaDrop-$VERSION.ipa"
+      - name: Publish IPA to builds branch
+        script: |
+          IPA=$(ls BetaDrop-*.ipa | head -1)
+          REMOTE=$(git remote get-url origin)
+          rm -rf out
+          mkdir -p out
+          cp "$IPA" out/
+          echo "IPA: $IPA" > out/BUILD-INFO.txt
+          date -u +"Built: %Y-%m-%dT%H:%M:%SZ" >> out/BUILD-INFO.txt
+          cd out
+          git init -b builds-upload
+          git config user.name "codemagic"
+          git config user.email "codemagic@betadrop.dev"
+          git add -A
+          git commit -m "IPA build via Codemagic"
+          git push --force "$REMOTE" builds-upload:builds || echo "PUBLISH_FAILED (artifact still available in Codemagic)"
     artifacts:
       - BetaDrop-*.ipa
