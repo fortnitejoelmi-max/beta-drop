@@ -3,7 +3,6 @@ import SwiftUI
 struct FavoritesView: View {
     @EnvironmentObject private var catalog: CatalogStore
     @EnvironmentObject private var favorites: FavoritesStore
-    @EnvironmentObject private var liveChecker: LiveChecker
 
     private var favoriteEntries: [BetaEntry] {
         favorites.codes.compactMap { catalog.entry(forCode: $0) }
@@ -31,7 +30,7 @@ struct FavoritesView: View {
                             NavigationLink {
                                 DetailView(entry: entry)
                             } label: {
-                                BetaRow(entry: entry, liveResult: liveChecker.result(for: entry.code))
+                                BetaRow(entry: entry)
                             }
                             .buttonStyle(.plain)
                             .contextMenu {
