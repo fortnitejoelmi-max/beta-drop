@@ -9,13 +9,15 @@ enum DropPalette {
     static let cyan = Color(red: 0.25, green: 0.88, blue: 1.00)
 
     static func tileGradient(for code: String) -> LinearGradient {
+        // 1.3.0: deeper, desaturated tones – same blue/violet family,
+        // less candy. The tile is a fallback, it should stay quiet.
         let palettes: [(Color, Color)] = [
-            (Color(red: 0.16, green: 0.45, blue: 0.95), Color(red: 0.45, green: 0.25, blue: 0.95)),
-            (Color(red: 0.05, green: 0.65, blue: 0.75), Color(red: 0.10, green: 0.35, blue: 0.95)),
-            (Color(red: 0.55, green: 0.30, blue: 0.95), Color(red: 0.90, green: 0.30, blue: 0.60)),
-            (Color(red: 0.10, green: 0.55, blue: 0.45), Color(red: 0.15, green: 0.45, blue: 0.90)),
-            (Color(red: 0.85, green: 0.45, blue: 0.15), Color(red: 0.85, green: 0.25, blue: 0.35)),
-            (Color(red: 0.25, green: 0.35, blue: 0.95), Color(red: 0.20, green: 0.75, blue: 0.85)),
+            (Color(red: 0.13, green: 0.32, blue: 0.66), Color(red: 0.29, green: 0.20, blue: 0.60)),
+            (Color(red: 0.05, green: 0.42, blue: 0.52), Color(red: 0.08, green: 0.26, blue: 0.64)),
+            (Color(red: 0.36, green: 0.22, blue: 0.62), Color(red: 0.58, green: 0.22, blue: 0.42)),
+            (Color(red: 0.08, green: 0.38, blue: 0.33), Color(red: 0.11, green: 0.32, blue: 0.62)),
+            (Color(red: 0.55, green: 0.32, blue: 0.13), Color(red: 0.56, green: 0.20, blue: 0.27)),
+            (Color(red: 0.18, green: 0.26, blue: 0.64), Color(red: 0.15, green: 0.48, blue: 0.58)),
         ]
         let idx = Int(code.hashValue.magnitude) % palettes.count
         let pair = palettes[idx]
@@ -30,17 +32,17 @@ struct AppBackdrop: View {
         ZStack {
             DropPalette.background
             Circle()
-                .fill(DropPalette.accent.opacity(0.20))
+                .fill(DropPalette.accent.opacity(0.13))
                 .frame(width: 420, height: 420)
                 .blur(radius: 130)
                 .offset(x: -140, y: -320)
             Circle()
-                .fill(DropPalette.violet.opacity(0.16))
+                .fill(DropPalette.violet.opacity(0.10))
                 .frame(width: 460, height: 460)
                 .blur(radius: 140)
                 .offset(x: 160, y: 340)
             Circle()
-                .fill(DropPalette.cyan.opacity(0.08))
+                .fill(DropPalette.cyan.opacity(0.05))
                 .frame(width: 300, height: 300)
                 .blur(radius: 110)
                 .offset(x: 150, y: -60)
@@ -52,12 +54,46 @@ struct AppBackdrop: View {
 // MARK: - Glass helpers
 
 extension View {
+    /// Real Liquid Glass. EXPENSIVE: every glassEffect is a live
+    /// compositing surface, so since 1.3.0 this is reserved for a few
+    /// non-repeated hero elements (CheckAllBar, detail header, home
+    /// stats card). Anything that repeats in a list uses softCard /
+    /// softPill instead – hundreds of glass surfaces were the main
+    /// cause of the scroll lag in 1.2.0.
     func glassCard(cornerRadius: CGFloat = 22) -> some View {
         self.glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
     }
 
     func glassPill() -> some View {
         self.glassEffect(.regular, in: .capsule)
+    }
+
+    /// Cheap glass-look card (1.3.0): a translucent fill plus a fine
+    /// hairline stroke. No live blur, no compositing surface – reads
+    /// as dark frosted glass over the backdrop but costs virtually
+    /// nothing, so lists can scroll at full frame rate.
+    func softCard(cornerRadius: CGFloat = 22) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return self
+            .background {
+                shape.fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.065), Color.white.opacity(0.035)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                )
+            }
+            .overlay {
+                shape.strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
+            }
+    }
+
+    /// Cheap glass-look capsule, same idea as softCard.
+    func softPill(fill: Color = Color.white.opacity(0.06),
+                  stroke: Color = Color.white.opacity(0.09)) -> some View {
+        self
+            .background { Capsule().fill(fill) }
+            .overlay { Capsule().strokeBorder(stroke, lineWidth: 1) }
     }
 }
 
@@ -76,16 +112,16 @@ struct StatusBadge: View {
     }
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 4) {
             Circle()
-                .fill(tint)
-                .frame(width: 7, height: 7)
+                .fill(tint.opacity(0.85))
+                .frame(width: 6, height: 6)
             Text(status.label)
                 .font(.caption2.weight(.semibold))
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .glassEffect(.regular.tint(tint.opacity(0.30)), in: .capsule)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3)
+        .softPill(fill: tint.opacity(0.13), stroke: tint.opacity(0.20))
     }
 }
 
@@ -104,7 +140,7 @@ struct LiveBadge: View {
     }
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 4) {
             if result.status == .checking {
                 ProgressView()
                     .controlSize(.mini)
@@ -115,9 +151,25 @@ struct LiveBadge: View {
             Text(result.status.label)
                 .font(.caption2.weight(.semibold))
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .glassEffect(.regular.tint(tint.opacity(0.30)), in: .capsule)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3)
+        .softPill(fill: tint.opacity(0.13), stroke: tint.opacity(0.20))
+    }
+}
+
+/// The live badge slot inside a row (1.3.0). Observes the LiveChecker
+/// itself, so ONLY this tiny badge re-renders when a check result
+/// arrives – until 1.2.0 the whole list body observed the checker and
+/// every single result rebuilt every visible row.
+struct LiveSlot: View {
+    let code: String
+    @EnvironmentObject private var liveChecker: LiveChecker
+
+    var body: some View {
+        let result = liveChecker.result(for: code)
+        if result.status != .unchecked {
+            LiveBadge(result: result)
+        }
     }
 }
 
@@ -138,7 +190,7 @@ struct BetaTile: View {
         .frame(width: size, height: size)
         .overlay(
             RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .strokeBorder(.white.opacity(0.25), lineWidth: 1)
+                .strokeBorder(.white.opacity(0.16), lineWidth: 1)
         )
     }
 }
@@ -147,7 +199,6 @@ struct BetaTile: View {
 
 struct BetaRow: View {
     let entry: BetaEntry
-    var liveResult: LiveResult? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -171,14 +222,12 @@ struct BetaRow: View {
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 5) {
                 StatusBadge(status: entry.status)
-                if let liveResult, liveResult.status != .unchecked {
-                    LiveBadge(result: liveResult)
-                }
+                LiveSlot(code: entry.code)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .glassCard(cornerRadius: 18)
+        .softCard(cornerRadius: 18)
         .contentShape(Rectangle())
     }
 }
@@ -212,7 +261,7 @@ struct TopBetaCard: View {
         }
         .padding(14)
         .frame(width: 178, height: 178, alignment: .top)
-        .glassCard(cornerRadius: 24)
+        .softCard(cornerRadius: 24)
     }
 }
 
@@ -270,6 +319,7 @@ struct SectionTitle: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.title3.weight(.bold))
+                .tracking(-0.2)
             if let subtitle {
                 Text(subtitle)
                     .font(.caption)
@@ -299,7 +349,7 @@ struct EmptyStateView: View {
         }
         .padding(28)
         .frame(maxWidth: .infinity)
-        .glassCard(cornerRadius: 24)
+        .softCard(cornerRadius: 24)
         .padding(.horizontal, 16)
     }
 }
