@@ -3,7 +3,6 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var catalog: CatalogStore
     @EnvironmentObject private var favorites: FavoritesStore
-    @EnvironmentObject private var liveChecker: LiveChecker
     @State private var qaDetail: BetaEntry?
 
     /// Everything the one-tap check on this screen covers: the complete
@@ -129,7 +128,7 @@ struct HomeView: View {
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .glassPill()
+                        .softPill()
                 }
                 .buttonStyle(.plain)
             }
@@ -159,7 +158,7 @@ struct HomeView: View {
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .glassPill()
+                        .softPill()
                 }
                 .buttonStyle(.plain)
             }
