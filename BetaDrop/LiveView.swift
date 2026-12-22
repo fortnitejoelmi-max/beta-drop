@@ -107,7 +107,7 @@ struct LiveView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard(cornerRadius: 24)
+        .softCard(cornerRadius: 24)
     }
 
     private func liveRow(_ entry: BetaEntry) -> some View {
@@ -128,7 +128,7 @@ struct LiveView: View {
                     Image(systemName: "arrow.clockwise")
                         .font(.caption.weight(.bold))
                         .padding(7)
-                        .glassPill()
+                        .softPill()
                 }
                 .buttonStyle(.plain)
             }
