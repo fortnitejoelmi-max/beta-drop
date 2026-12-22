@@ -58,3 +58,9 @@ workflows:
           git push --force "$REMOTE" builds-upload:builds || echo "PUBLISH_FAILED (artifact still available in Codemagic)"
     artifacts:
       - BetaDrop-*.ipa
+    publishing:
+      email:
+        recipients:
+          - JoelMinther1@gmail.com
+        success: true
+        failure: false
