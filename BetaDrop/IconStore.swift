@@ -315,24 +315,62 @@ final class IconStore {
         let rest = html[marker.upperBound...]
         guard let end = rest.firstIndex(of: "\"") else { return nil }
         var title = String(rest[..<end])
+            .replacingOccurrences(of: "&amp;", with: "&")
+            .replacingOccurrences(of: "&quot;", with: "\"")
+            .replacingOccurrences(of: "&#39;", with: "'")
+            .replacingOccurrences(of: "&apos;", with: "'")
         if title.hasPrefix("Join the ") { title = String(title.dropFirst("Join the ".count)) }
         if title.hasSuffix(" beta") { title = String(title.dropLast(" beta".count)) }
         let trimmed = title.trimmingCharacters(in: .whitespaces)
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    /// Removes "(...)" groups – catalog names carry editorial
+    /// suffixes like "(Alternativ-Link)" or "(Office)" that are not
+    /// part of the app name. Mirrored by the resolver script.
+    static func strippingParentheticals(_ string: String) -> String {
+        var result = ""
+        var depth = 0
+        for character in string {
+            if character == "(" { depth += 1 }
+            else if character == ")" { depth = max(0, depth - 1) }
+            else if depth == 0 { result.append(character) }
+        }
+        return result
+    }
+
+    /// Does the app name shown on the join page belong to the catalog
+    /// entry? Strict prefix rule first (same as the iTunes name
+    /// match); then a token rule for the common real-world shapes:
+    /// page names with taglines ("TikTok - Videos, Shop & LIVE"),
+    /// inserted words ("Microsoft SwiftKey AI Keyboard") and
+    /// shortened store names ("Microsoft Copilot"). A reassigned
+    /// code serving a different app ("Google Gemini" -> a game
+    /// called "Growbuildo") shares no tokens and is rejected; in
+    /// doubt, reject. Mirrored by the resolver script
+    /// (page_name_matches).
+    static func pageNameMatches(catalogName: String, pageName: String) -> Bool {
+        if nameMatches(catalogName: catalogName, trackName: pageName) { return true }
+        let catalogTokens = Set(normalized(strippingParentheticals(catalogName)).split(separator: " ").map(String.init))
+        let pageTokens = Set(normalized(pageName).split(separator: " ").map(String.init))
+        if catalogTokens.isEmpty || pageTokens.isEmpty { return false }
+        let overlap = catalogTokens.intersection(pageTokens)
+        if overlap == catalogTokens { return true }
+        return overlap.count >= 2 && overlap.count * 2 >= catalogTokens.count
+    }
+
     /// Extracts the app icon URL from the join page HTML.
     /// Only URLs on Apple's mzstatic CDN count as real app icons, and
     /// only when the app name shown on the page matches the catalog
-    /// name (same rule as the iTunes matching): a join code can be
-    /// reassigned to another app, and a wrong icon is worse than the
-    /// letter tile. On any doubt this returns nil and the caller
-    /// falls back to the strict App Store search.
+    /// name (see pageNameMatches): a join code can be reassigned to
+    /// another app, and a wrong icon is worse than the letter tile.
+    /// On any doubt this returns nil and the caller falls back to
+    /// the strict App Store search.
     /// With `resized` the wide share-banner rendition (…/1920x1080ia-80.png)
     /// is rewritten to a crisp square 512x512 rendition of the same icon.
     static func parseIconURL(fromHTML html: String, catalogName: String, resized: Bool = true) -> URL? {
         guard let pageName = parsePageAppName(fromHTML: html),
-              nameMatches(catalogName: catalogName, trackName: pageName) else { return nil }
+              pageNameMatches(catalogName: catalogName, pageName: pageName) else { return nil }
         guard let marker = html.range(of: "og:image\" content=\"") else { return nil }
         let rest = html[marker.upperBound...]
         guard let end = rest.firstIndex(of: "\"") else { return nil }
