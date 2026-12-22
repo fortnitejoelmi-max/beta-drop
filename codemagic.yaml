@@ -6,13 +6,14 @@ workflows:
     environment:
       xcode: 26.3
     scripts:
-      - name: Assemble app icon and catalog
+      - name: Assemble app icon, catalog and icon index
         script: |
           set -e
           cat ci/icon-parts/icon-*.b64 > ci/AppIcon-1024.png.b64
           cat ci/catalog-parts/catalog-*.json > BetaDrop/catalog.json
+          cat ci/icon-index-parts/icon-index-*.json > BetaDrop/icon-index.json
           base64 -D -i ci/AppIcon-1024.png.b64 -o BetaDrop/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
-          ls -la BetaDrop/catalog.json BetaDrop/Assets.xcassets/AppIcon.appiconset/
+          ls -la BetaDrop/catalog.json BetaDrop/icon-index.json BetaDrop/Assets.xcassets/AppIcon.appiconset/
       - name: Build app (unsigned)
         script: |
           set -e
