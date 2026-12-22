@@ -4,7 +4,6 @@ import SwiftUI
 struct BetaListView: View {
     let title: String
     let entries: [BetaEntry]
-    @EnvironmentObject private var liveChecker: LiveChecker
 
     var body: some View {
         ZStack {
@@ -25,7 +24,7 @@ struct BetaListView: View {
                             NavigationLink {
                                 DetailView(entry: entry)
                             } label: {
-                                BetaRow(entry: entry, liveResult: liveChecker.result(for: entry.code))
+                                BetaRow(entry: entry)
                             }
                             .buttonStyle(.plain)
                         }
